@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#090b16" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0d1d'/%3E%3Cpath d='M32 8 52 52 39 46 32 56 25 46 12 52Z' fill='%238798ff'/%3E%3Cpath d='M32 18 41 43 32 38 23 43Z' fill='%23dbe1ff'/%3E%3C/svg%3E" />
+  <title>Neon Drift</title>
+  <style>
+    :global(*){}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#090b16;color:#fff;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}body{touch-action:none;overscroll-behavior:none}.app{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden;background:radial-gradient(circle at 50% 20%,#18204a 0,#0b0d1d 42%,#070812 100%)}canvas{display:block;width:100%;height:100%}.hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;height:46px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand{font-weight:900;letter-spacing:.16em;font-size:10px;text-transform:uppercase;opacity:.55}.stats{display:flex;gap:8px}.stat{min-width:68px;padding:7px 10px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(8,10,24,.72);backdrop-filter:blur(12px);text-align:center}.stat span{display:block;font-size:8px;text-transform:uppercase;letter-spacing:.14em;opacity:.48}.stat b{display:block;font-size:16px;line-height:16px;font-variant-numeric:tabular-nums}.combo{position:absolute;top:82px;left:50%;transform:translateX(-50%) scale(.8);font-size:13px;font-weight:900;letter-spacing:.12em;text-align:center;opacity:0;transition:.18s}.combo.show{opacity:1;transform:translateX(-50%) scale(1)}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(5,7,17,.28);backdrop-filter:blur(4px);transition:.25s}.overlay.hidden{opacity:0;pointer-events:none}.card{text-align:center;width:min(340px,86vw)}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.28em;text-transform:uppercase;color:#a7b1ff;margin-bottom:12px}.title{font-size:clamp(42px,12vw,68px);font-weight:950;line-height:.88;letter-spacing:-.055em;margin:0 0 14px;text-transform:uppercase;text-shadow:0 8px 40px rgba(95,116,255,.25)}.subtitle{max-width:280px;margin:0 auto 22px;color:#bac0db;font-size:13px;line-height:1.55}.play{appearance:none;border:0;border-radius:16px;width:170px;height:52px;background:linear-gradient(135deg,#9cacf7,#6672e8);box-shadow:0 12px 34px rgba(112,127,239,.32),inset 0 1px rgba(255,255,255,.35);color:#fff;font-weight:950;letter-spacing:.12em;text-transform:uppercase;font-size:12px}.pause{position:absolute;right:16px;top:max(72px,calc(env(safe-area-inset-top) + 68px));width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(8,10,24,.72);backdrop-filter:blur(12px);color:#fff;font-size:14px;pointer-events:auto;z-index:2}.pause.hidden{display:none}.controls{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}.control{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.13);background:rgba(12,15,38,.62);box-shadow:inset 0 0 24px rgba(255,255,255,.025);backdrop-filter:blur(8px);pointer-events:auto;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8);font-size:22px;user-select:none;touch-action:none}.control.active{background:rgba(129,145,255,.28);transform:scale(.94)}@media(pointer:fine){.controls{display:none}.pause{top:auto;right:20px;bottom:20px}}@media(max-height:560px){.hud{top:8px}.pause{top:56px;right:12px}.controls{bottom:8px}.control{width:62px;height:62px}.title{font-size:44px}.subtitle{margin-bottom:14px}}
+  </style>
+</head>
+<body>
+  <main class="app" id="app">
+    <canvas id="game"></canvas>
+    <div class="hud">
+      <div><div class="brand">NEON / 01</div></div>
+      <div class="stats"><div class="stat"><span>Score</span><b id="score">0</b></div><div class="stat"><span>Best</span><b id="best">0</b></div></div>
+    </div>
+    <div class="combo" id="combo">PERFECT ×2</div>
+    <button class="pause hidden" id="pause" aria-label="Pause">Ⅱ</button>
+    <div class="controls">
+      <div class="control" id="left" aria-label="Move left">◀</div>
+      <div class="control" id="right" aria-label="Move right">▶</div>
+    </div>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <div class="eyebrow" id="eyebrow">Endless runner</div>
+        <h1 class="title" id="title">Neon<br>Drift</h1>
+        <p class="subtitle" id="subtitle">Drag anywhere to steer. Dodge the falling blocks, collect sparks, and stay alive as long as you can.</p>
+        <button class="play" id="play">Start run</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+    const app=document.getElementById('app'),overlay=document.getElementById('overlay'),play=document.getElementById('play');
+    const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),comboEl=document.getElementById('combo');
+    const pauseBtn=document.getElementById('pause'),leftBtn=document.getElementById('left'),rightBtn=document.getElementById('right');
+    let W,H,dpr,player,blocks,sparks,particles,stars,keys={left:false,right:false},running=false,paused=false,score=0,best=+localStorage.getItem('neonDriftBest')||0,last=0,spawn=0,elapsed=0,shake=0,steerTarget=null,steerPointer=null;
+    bestEl.textContent=best;
+    function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2,a:Math.random()*.55+.15}));if(player)player.y=H-100}
+    addEventListener('resize',resize);resize();
+    function reset(){player={x:W/2,y:H-100,vx:0,w:30,h:36,trail:[]};blocks=[];sparks=[];particles=[];score=0;elapsed=0;spawn=.5;shake=0;steerTarget=null;steerPointer=null;scoreEl.textContent='0'}
+    canvas.addEventListener('pointerdown',e=>{if(!running||paused)return;e.preventDefault();steerPointer=e.pointerId;steerTarget=e.clientX;canvas.setPointerCapture?.(e.pointerId)});
+    canvas.addEventListener('pointermove',e=>{if(e.pointerId===steerPointer&&running&&!paused){e.preventDefault();steerTarget=e.clientX}});
+    const releaseSteer=e=>{if(e.pointerId===steerPointer){steerPointer=null;steerTarget=null}};
+    canvas.addEventListener('pointerup',releaseSteer);canvas.addEventListener('pointercancel',releaseSteer);
+    function rects(a,b,p=0){return a.x+p<b.x+b.w&&a.x+a.w-p>b.x&&a.y+p<b.y+b.h&&a.y+a.h-p>b.y}
+    function burst(x,y,color,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=Math.random()*4+1;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,size:Math.random()*3+1,color})}}
+    function start(){reset();running=true;paused=false;overlay.classList.add('hidden');pauseBtn.classList.remove('hidden');pauseBtn.textContent='Ⅱ';last=performance.now();requestAnimationFrame(loop)}
+    play.onclick=start;
+    pauseBtn.onclick=()=>{if(!running)return;paused=!paused;pauseBtn.textContent=paused?'▶':'Ⅱ';if(!paused){last=performance.now();requestAnimationFrame(loop)}};
+    addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=true;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=true;if(e.key===' '||e.key==='Escape')pauseBtn.click()});
+    addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false});
+    function bind(btn,key){const on=e=>{e.preventDefault();keys[key]=true;btn.classList.add('active')};const off=e=>{e.preventDefault();keys[key]=false;btn.classList.remove('active')};btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);btn.addEventListener('pointercancel',off);btn.addEventListener('pointerleave',off)}
+    bind(leftBtn,'left');bind(rightBtn,'right');
+    function end(){running=false;paused=false;pauseBtn.classList.add('hidden');if(score>best){best=Math.floor(score);localStorage.setItem('neonDriftBest',best);bestEl.textContent=best}document.getElementById('eyebrow').textContent='Run ended';document.getElementById('title').innerHTML='Neon<br>Down';document.getElementById('subtitle').textContent=`Score ${Math.floor(score)} · Best ${best}`;play.textContent='Run again';overlay.classList.remove('hidden')}
+    function update(dt){elapsed+=dt;score+=dt*10* (1+Math.min(elapsed/80,.8));scoreEl.textContent=Math.floor(score);spawn-=dt;if(spawn<=0){const difficulty=Math.min(elapsed/45,.75);if(Math.random()<.18+difficulty*.12){let count=Math.random()<.45?2:1;for(let i=0;i<count;i++){let x=Math.random()* (W-50)+10;blocks.push({x,y:-70,w:34+Math.random()*28,h:24+Math.random()*28,v:150+elapsed*2+Math.random()*80,rot:Math.random()*3})}}else{sparks.push({x:28+Math.random()*Math.max(1,W-56),y:-20,r:7,pulse:Math.random()*6})}spawn=Math.max(.28,.78-difficulty*.35)*(.75+Math.random()*1.1)}if(steerTarget!==null){const center=player.x+player.w/2;const desired=Math.max(-390,Math.min(390,(steerTarget-center)*11));player.vx+=(desired-player.vx)*Math.min(1,dt*15)}else{let ax=(keys.right?1:0)-(keys.left?1:0);player.vx+=ax*2100*dt;player.vx*=Math.pow(.002,dt);player.vx=Math.max(-360,Math.min(360,player.vx))}player.x+=player.vx*dt;player.x=Math.max(14,Math.min(W-player.w-14,player.x));player.trail.push({x:player.x+player.w/2,y:player.y+player.h});if(player.trail.length>12)player.trail.shift();for(let b of blocks){b.y+=b.v*dt;b.rot+=dt*1.5;if(rects(player,b,6)){burst(player.x+15,player.y+18,'#ff6b91',18);shake=12;end();return} }blocks=blocks.filter(b=>b.y<H+60);for(let i=sparks.length-1;i>=0;i--){let s=sparks[i];s.y+=(155+elapsed*1.2)*dt;s.pulse+=dt*5;if(rects(player,{x:s.x-s.r,y:s.y-s.r,w:s.r*2,h:s.r*2},4)){score+=25;burst(s.x,s.y,'#baf7ff',10);sparks.splice(i,1);comboEl.textContent='SPARK ×'+(1+Math.floor(score/500));comboEl.classList.add('show');clearTimeout(comboEl.timer);comboEl.timer=setTimeout(()=>comboEl.classList.remove('show'),450)}}for(let p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=4;p.life-=dt*1.8}particles=particles.filter(p=>p.life>0);shake*=Math.pow(.06,dt)}
+    function draw(){ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);ctx.clearRect(-20,-20,W+40,H+40);for(let s of stars){ctx.globalAlpha=s.a;ctx.fillStyle='#b8c1ff';ctx.fillRect(s.x,s.y,s.r,s.r)}ctx.globalAlpha=1;ctx.strokeStyle='rgba(99,116,192,.09)';ctx.lineWidth=1;for(let y=(elapsed*20)%44;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let i=player.trail.length-1;i>=0;i--){let t=player.trail[i],q=i/player.trail.length;ctx.globalAlpha=q*.18;ctx.fillStyle='#788cff';ctx.beginPath();ctx.ellipse(t.x,t.y,13*q,5*q,0,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.save();ctx.translate(player.x+player.w/2,player.y+player.h/2);ctx.shadowColor='#8396ff';ctx.shadowBlur=18;ctx.fillStyle='#8798ff';ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(17,17);ctx.lineTo(7,14);ctx.lineTo(0,20);ctx.lineTo(-7,14);ctx.lineTo(-17,17);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#dbe1ff';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(8,11);ctx.lineTo(0,6);ctx.lineTo(-8,11);ctx.closePath();ctx.fill();ctx.restore();for(let b of blocks){ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h/2);ctx.rotate(b.rot*.25);ctx.shadowColor='#ff5e94';ctx.shadowBlur=12;ctx.fillStyle='#e84f78';ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(-b.w/2,-b.h/2,b.w,4);ctx.restore()}for(let s of sparks){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.pulse*.08);ctx.shadowColor='#88f5ff';ctx.shadowBlur=16;ctx.fillStyle='#c8fbff';ctx.beginPath();for(let i=0;i<8;i++){let r=i%2?3:8,a=i*Math.PI/4;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.restore()}for(let p of particles){ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size)}ctx.globalAlpha=1;ctx.restore()}
+    function loop(now){if(!running||paused)return;let dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();if(running&&!paused)requestAnimationFrame(loop)}
+    reset();draw();
+  </script>
+</body>
+</html>
