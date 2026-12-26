@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#07141b" />
+  <title>Neon Borough — After Hours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">N</span><div><b>NEON BOROUGH</b><small>AFTER HOURS <i>•</i> FREE ROAM</small></div></div>
+      <div class="top-right"><div class="clock"><span class="live-dot"></span><span id="clock">21:48</span><small>LOCAL</small></div><div class="weather">☾ <span>74°</span><small>DRY</small></div><button class="icon-btn" id="mapToggle" title="Toggle map">⌖</button><button class="icon-btn" id="pauseBtn" title="Pause">Ⅱ</button></div>
+    </header>
+    <section class="hud-left">
+      <div class="profile"><div class="avatar">J</div><div><b>JULES RIVERA</b><span>THE NIGHT SHIFT <em>LV. 04</em></span></div></div>
+      <div class="stat-card"><div class="stat-line"><span>HEALTH</span><b id="healthNum">100</b></div><div class="meter"><i id="healthBar" class="health-fill"></i></div><div class="stat-line stat-sub"><span>STAMINA</span><b id="staminaNum">100</b></div><div class="meter thin"><i id="staminaBar" class="stamina-fill"></i></div></div>
+      <div class="wanted" id="wanted"><span>HEAT</span><div class="stars"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div><small id="heatLabel">OFF THE RADAR</small></div>
+    </section>
+    <section class="mission-card" id="missionCard"><div class="eyebrow"><span class="live-dot"></span> CAMPAIGN <span id="missionCount">01 / 08</span></div><h1 id="missionTitle">A Favor After Dark</h1><p id="missionDesc">Meet Mara outside the Blue Hour diner.</p><div class="mission-bottom"><span class="distance"><b id="distance">—</b> M</span><button id="missionButton">TRACK <span>↗</span></button></div></section>
+    <section class="objective-toast" id="toast"><span class="toast-icon">✦</span><div><b id="toastTitle">NEW OBJECTIVE</b><small id="toastText">Head to the highlighted location</small></div><button id="toastClose">×</button></section>
+    <div class="crosshair" id="crosshair"><i></i><i></i></div>
+    <div class="center-notice" id="notice"></div>
+    <section class="bottom-left"><div class="weapon-card"><div class="weapon-icon" id="weaponIcon">⌁</div><div><small>SELECTED GEAR <span id="ammo">∞</span></small><b id="weaponName">BARE HANDS</b></div><div class="weapon-switch"><span>Q</span> / <span>E</span></div></div><div class="controls-hint" id="controlHint"><kbd>WASD</kbd> MOVE <kbd>SHIFT</kbd> SPRINT <kbd>F</kbd> ACTION</div></section>
+    <section class="bottom-right"><div class="cash"><small>WALLET</small><b>$<span id="cash">1,250</span></b><span class="cash-up" id="cashDelta"></span></div><div class="mini-map" id="miniMap"><canvas id="mapCanvas" width="180" height="180"></canvas><div class="map-label">VESPER BAY <span>● LIVE</span></div><div class="map-you">▲</div></div></section>
+    <nav class="activity-bar"><button data-panel="missions"><i>◈</i><span>JOURNAL</span><kbd>J</kbd></button><button data-panel="shops"><i>▣</i><span>MARKET</span><kbd>M</kbd></button><button data-panel="map"><i>⌖</i><span>NEIGHBORHOOD</span><kbd>TAB</kbd></button><button data-panel="garage"><i>▰</i><span>GARAGE</span><kbd>G</kbd></button><button data-panel="help"><i>?</i><span>HOW TO PLAY</span><kbd>H</kbd></button></nav>
+    <div id="overlay" class="overlay hidden"><div class="panel"><button class="panel-close" id="panelClose">×</button><div class="panel-eyebrow" id="panelEyebrow">NIGHT LIFE · VESPER BAY</div><h2 id="panelTitle">The city is yours.</h2><div id="panelContent"></div></div></div>
+    <div id="startScreen" class="start-screen"><div class="start-copy"><div class="start-kicker"><span class="live-dot"></span> VESPER BAY · 11:48 PM</div><h1>THE CITY<br>DOESN'T <span>SLEEP.</span></h1><p>One long night. Eight jobs. A whole city to make your own.</p><button id="startBtn">STEP INTO VESPER <span>↗</span></button><div class="start-foot"><span>FREE ROAM OPEN WORLD</span><span>WASD · MOUSE · E TO INTERACT</span></div></div><div class="start-side"><div class="side-label">TONIGHT'S OUTLOOK</div><b>Clear skies.<br>Unclear intentions.</b><div class="side-rule"></div><small>THE BAY IS BUZZING</small><div class="side-stats"><span><b id="pedCount">24</b> PEOPLE OUT</span><span><b>06</b> OPEN SPOTS</span></div><div class="side-note">A FICTIONAL CITY. YOUR STORY.</div></div></div>
+    <div id="pauseScreen" class="pause-screen hidden"><div class="pause-inner"><small>VESPER BAY // NIGHT SHIFT</small><h2>TAKE A BREATHER.</h2><button id="resumeBtn">BACK TO THE STREETS ↗</button><p>Progress saves automatically in this browser.</p></div></div>
+    <div id="drivePrompt" class="drive-prompt hidden"><kbd>E</kbd> ENTER VEHICLE <span>·</span> <kbd>F</kbd> TAKE A RIDE</div>
+    <div id="interactionPrompt" class="interaction-prompt hidden"><kbd>E</kbd> <span id="interactionText">INTERACT</span></div>
+    <div class="toast-stack" id="toastStack"></div>
+    <div id="touchControls" class="touch-controls"><div class="touch-pad"><button data-touch="forward">▲</button><div><button data-touch="left">◀</button><button data-touch="back">▼</button><button data-touch="right">▶</button></div></div><div class="touch-actions"><button data-touch="action">E<br><small>USE</small></button><button data-touch="sprint">⇧<br><small>RUN</small></button></div></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
